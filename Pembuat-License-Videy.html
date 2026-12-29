@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><title>Pembuat License Videy</title>
+<body style="font-family:sans-serif;max-width:640px;margin:40px auto;padding:20px">
+<h2>Pembuat Kode License Cocodot Videy Manual</h2>
+<p><b>JANGAN dibagikan ke pembeli.</b> File ini hanya untuk kamu.</p>
+<p>Domain pembeli (tanpa https://, tanpa www):</p>
+<input id="d" style="width:100%;padding:10px" placeholder="contoh: websitepembeli.com">
+<p><button onclick="buat()" style="padding:10px 20px">Buat Kode License</button></p>
+<textarea id="out" style="width:100%;height:90px" readonly placeholder="Kode license muncul di sini"></textarea>
+<p><button onclick="navigator.clipboard.writeText(document.getElementById('out').value)" style="padding:10px 20px">Copy Kode</button></p>
+<script>
+const SECRET="eea7d4d0209c2fa4085e396f496237f78eada5cadc5ff7532c28fdc5baa64952";
+async function buat(){
+  let domain=document.getElementById('d').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').split('/')[0];
+  if(!domain){alert('Isi domain dulu');return;}
+  let payload=btoa(JSON.stringify({domain:domain,type:'lifetime'})).replace(/\+/g,'-').replace(/\//g,'_');
+  let enc=new TextEncoder();
+  let key=await crypto.subtle.importKey('raw',enc.encode(SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+  let sig=await crypto.subtle.sign('HMAC',key,enc.encode(payload));
+  let hex=[...new Uint8Array(sig)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  document.getElementById('out').value=payload+'.'+hex;
+}
+</script></body>
